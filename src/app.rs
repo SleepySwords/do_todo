@@ -74,14 +74,11 @@ impl App {
 }
 
 #[derive(PartialEq, Eq, Clone, Copy)]
+#[derive(Default)]
 pub enum Mode {
+    #[default]
     CurrentTasks,
     CompletedTasks,
     Overlay,
 }
 
-impl Default for Mode {
-    fn default() -> Self {
-        Self::CurrentTasks
-    }
-}

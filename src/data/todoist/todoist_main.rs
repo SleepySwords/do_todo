@@ -42,12 +42,12 @@ pub async fn get_initial_tasks<T: Into<String>>(
     params.insert("resource_types", "[\"all\"]");
     let sync = client
         .post(API_GATEWAY)
-        .header("Authorization", format!("Bearer {}", &token))
+        .header("Authorization", format!("Bearer {}", token))
         .form(&params);
 
     let completed_items = client
         .get("https://api.todoist.com/api/v1/tasks/completed/by_completion_date")
-        .header("Authorization", format!("Bearer {}", &token))
+        .header("Authorization", format!("Bearer {}", token))
         .query(&[
             (
                 "since",
@@ -140,7 +140,7 @@ pub fn handle_sync(data_store: &mut TodoistDataStore, (todoist_sync, temp_id_map
             data_store.tasks.insert(actual_id.to_string(), v);
         }
 
-        for (_, k) in data_store.subtasks.iter_mut() {
+        for k in data_store.subtasks.values_mut() {
             if let Some(position) = k.iter().position(|a| temp_id == a) {
                 k[position] = actual_id.to_string();
             }
@@ -317,8 +317,7 @@ pub async fn sync<T: Into<String>>(
                             todoist_response
                                 .temp_id_mapping
                                 .clone()
-                                .unwrap()
-                                .into_iter(),
+                                .unwrap(),
                         );
 
                         if let Some(status) = &todoist_response.sync_status {
