@@ -658,9 +658,11 @@ impl App {
 
         if self.task_list.auto_sort {
             self.task_store.sort();
-            if let Some(task_pos) = task_to_cursor(&self.task_store, &task_id) {
-                *selected_index = task_pos;
-            }
+        }
+        // FIXME: not ideal, we could calculate the size of the parent
+        // and use that to offset instead of this.
+        if let Some(task_pos) = task_to_cursor(&self.task_store, &task_id) {
+            *selected_index = task_pos;
         }
         Ok(PostEvent::noop(false))
     }
