@@ -691,8 +691,7 @@ impl App {
                             if let (Ok(day), Ok(month)) =
                                 (parts[0].parse::<u32>(), parts[1].parse::<u32>())
                             {
-                                return NaiveDate::from_ymd_opt(today.year(), month, day)
-                                    .ok_or(());
+                                return NaiveDate::from_ymd_opt(today.year(), month, day).ok_or(());
                             }
                         }
                         Err(())

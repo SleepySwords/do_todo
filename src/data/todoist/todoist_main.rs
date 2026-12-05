@@ -313,12 +313,7 @@ pub async fn sync<T: Into<String>>(
 
                 match serde_json::from_str::<TodoistSync>(&response) {
                     Ok(todoist_response) => {
-                        temp_id_mapping.extend(
-                            todoist_response
-                                .temp_id_mapping
-                                .clone()
-                                .unwrap(),
-                        );
+                        temp_id_mapping.extend(todoist_response.temp_id_mapping.clone().unwrap());
 
                         if let Some(status) = &todoist_response.sync_status {
                             for (sync_status_id, response) in status.iter() {

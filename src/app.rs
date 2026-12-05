@@ -73,12 +73,10 @@ impl App {
     }
 }
 
-#[derive(PartialEq, Eq, Clone, Copy)]
-#[derive(Default)]
+#[derive(PartialEq, Eq, Clone, Copy, Default)]
 pub enum Mode {
     #[default]
     CurrentTasks,
     CompletedTasks,
     Overlay,
 }
-
