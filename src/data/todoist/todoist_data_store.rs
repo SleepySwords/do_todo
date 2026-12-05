@@ -5,6 +5,7 @@ use std::{
 };
 
 use chrono::NaiveDateTime;
+use itertools::Itertools;
 use tokio::{sync::mpsc::Sender, task};
 
 use crate::{
@@ -170,13 +171,45 @@ impl DataTaskStore for TodoistDataStore {
     }
 
     fn sort(&mut self) {
+        // FIXME: reorder items is currently deprecated. Additionally, sending the entire item list is not ideal.
+        //
+        // In future we should compare the unsorted and sorted lists and see what actually needs to
+        // be updated.
         self.root
             .sort_by_key(|f| cmp::Reverse(self.tasks[f].priority));
+
+        let mut items = vec![];
+        items.append(
+            &mut self
+                .root
+                .iter()
+                .enumerate()
+                .map(|(i, f)| TodoistItemReorder {
+                    id: f.to_string(),
+                    child_order: i + 1,
+                })
+                .collect_vec(),
+        );
+
         for subtasks in self.subtasks.values_mut() {
             subtasks.sort_by_key(|f| {
                 cmp::Reverse(self.tasks.get(f).map_or(Priority::None, |k| k.priority))
             });
+            items.append(
+                &mut subtasks
+                    .iter()
+                    .enumerate()
+                    .map(|(i, f)| TodoistItemReorder {
+                        id: f.to_string(),
+                        child_order: i + 1,
+                    })
+                    .collect_vec(),
+            )
         }
+        self.send_command(TodoistSendCommand::Reorder {
+            uuid: uuid::Uuid::new_v4().to_string(),
+            args: TodoistItemReorderCommand { items: items },
+        });
     }
 
     fn add_task(&mut self, task: Task, parent: Option<TaskIDRef>) {
