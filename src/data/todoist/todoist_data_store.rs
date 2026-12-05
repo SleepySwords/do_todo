@@ -208,7 +208,7 @@ impl DataTaskStore for TodoistDataStore {
         }
         self.send_command(TodoistSendCommand::Reorder {
             uuid: uuid::Uuid::new_v4().to_string(),
-            args: TodoistItemReorderCommand { items: items },
+            args: TodoistItemReorderCommand { items },
         });
     }
 
